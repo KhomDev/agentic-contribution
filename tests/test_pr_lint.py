@@ -225,5 +225,35 @@ class Cli(unittest.TestCase):
             self.assertIn("x402: 1 error(s)", out.getvalue())
 
 
+class ForbiddenFooter(unittest.TestCase):
+    """kora and program-examples forbid the usual attribution footer."""
+
+    def test_footer_is_an_error(self):
+        from pr_lint import lint
+        body_text = (
+            "## Linked issue\n\nFixes #1\n\n"
+            "## What and why\n\nThe fee path dropped a payment.\n\n"
+            "## Testing\n\njust unit-test.\n\n"
+            "## AI disclosure\n\nAI tooling was used. Tool and extent: Claude Code wrote the tests, I reviewed everything.\n\n"
+            + FOOTER + "\n"
+        )
+        findings = lint("kora", "fix(payment): count payments only into accounts only Kora can close",
+                        body_text, [], CONFIG)
+        self.assertTrue(any("forbids the attribution footer" in f.message for f in findings if f.level == "error"))
+
+    def test_template_without_footer_passes(self):
+        from pr_lint import lint
+        body_text = (
+            "## Linked issue\n\nFixes #1\n\n"
+            "## What and why\n\nThe fee path dropped a payment.\n\n"
+            "## Testing\n\njust unit-test.\n\n"
+            "## AI disclosure\n\nAI tooling was used. Tool and extent: Claude Code wrote the tests, I reviewed everything.\n"
+        )
+        findings = lint("kora", "fix(payment): count payments only into accounts only Kora can close",
+                        body_text, [], CONFIG)
+        errors = [f for f in findings if f.level == "error"]
+        self.assertEqual(errors, [])
+
+
 if __name__ == "__main__":
     unittest.main()

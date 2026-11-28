@@ -75,11 +75,20 @@ def lint_body(body: str, repo: dict, config: dict, comment: bool = False) -> lis
     if not body.strip():
         return [Finding("error", "body", "empty body")]
     lines = body.strip().splitlines()
-    if footer not in body:
-        out.append(Finding("error", "body", f"missing attribution footer: {footer}"))
-    elif lines[-1].strip() != footer:
-        out.append(Finding("warn", "body", "attribution footer is not the last line"))
-    content = body.replace(footer, "")
+    if repo.get("pr_footer", "required") == "none":
+        if footer in body or ("Generated with" in body and "Claude Code" in body):
+            out.append(Finding(
+                "error", "body",
+                "this repo forbids the attribution footer (and similar tool attribution); "
+                "CI labels those ai-unreviewed and closes the PR",
+            ))
+        content = body
+    else:
+        if footer not in body:
+            out.append(Finding("error", "body", f"missing attribution footer: {footer}"))
+        elif lines[-1].strip() != footer:
+            out.append(Finding("warn", "body", "attribution footer is not the last line"))
+        content = body.replace(footer, "")
     _scan_terms(content, "body", config["public_text"], out)
 
     needs_disclosure = repo.get("comment_disclosure", False) if comment else repo["ai_disclosure"] == "required"

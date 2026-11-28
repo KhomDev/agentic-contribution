@@ -84,8 +84,7 @@ YOUR LIMITS (never cross them)
    brief. Don't claim "I wrote the failing test first" unless the red/green
    evidence shows that order.
    AI disclosure for this repo: <DISCLOSURE_RULE>
-   Every PR body draft ends with this exact line:
-     <FOOTER>
+   <FOOTER_RULE>
    Check your drafts before handing back:
      python "<SKILL_ROOT>/scripts/pr_lint.py" --repo <REPO_KEY> --title "<title>" \
         --body-file <body.md> --commit-file <commit.txt>
@@ -162,7 +161,7 @@ you put in the private note (one line, no details).
 | Placeholder | From |
 |---|---|
 | `<UPSTREAM>`, `<FORK>`, `<DEFAULT_BRANCH>`, `<OSS_DIR>`, `<REPO_KEY>` | `repos.<key>` in `config/repos.json` |
-| `<FOOTER>`, `<DISCLOSURE_RULE>` | top-level `footer`; `repos.<key>.ai_disclosure` |
+| `<FOOTER_RULE>`, `<DISCLOSURE_RULE>` | top-level `footer` and `repos.<key>.pr_footer`; `repos.<key>.ai_disclosure` |
 | `<OSS_ROOT>`, `<STATE_FILE>`, `<KNOWLEDGE_SEARCH>` | `local/config.json` |
 | `<KNOWLEDGE_GENERAL>`, `<KNOWLEDGE_PATHS>` | `knowledge_general` and `repos.<key>.knowledge` in `local/config.json`; relative paths are under `workspace_root` |
 | `<SKILL_ROOT>` | where the skill is installed |

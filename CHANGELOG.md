@@ -1,5 +1,33 @@
 # Changelog
 
+## 2026-11-28 (c): forks for the eight Solana targets
+
+- The operator approved forks for the eight new repos. `KhomDev/surfpool`, `KhomDev/solana-sdk`,
+  `KhomDev/wincode`, `KhomDev/cargo-build-sbf`, `KhomDev/libraries`, `KhomDev/program-examples`,
+  `KhomDev/kora` and `KhomDev/codama` now exist and are recorded in the eight cards. They're for
+  `verify/*` oss-ci branches; filing still needs a per-item operator yes.
+
+## 2026-11-28 (b): eight Solana targets
+
+- Added `surfpool` (solana-foundation/surfpool), `solana-sdk` (anza-xyz/solana-sdk),
+  `wincode` (anza-xyz/wincode), `cargo-build-sbf` (anza-xyz/cargo-build-sbf),
+  `libraries` (solana-program/libraries), `program-examples`
+  (solana-foundation/program-examples), `kora` (solana-foundation/kora) and
+  `codama` (codama-idl/codama): repo cards, `config/repos.json` entries, program
+  table and discovery surfaces.
+- Off limits, recorded in the cards and in SKILL.md: solana-sdk crypto and hasher
+  crates; kora fee-theft and mispricing findings (private security note only);
+  program-examples is examples only, not production programs.
+- program-examples and kora are issue-first, require signed commits, and forbid
+  a `Generated with Claude Code` footer, a Claude co-author trailer, a
+  `cursor/` or `codex/` branch, and the `Authored by KhomDev with AI assistance.`
+  line (CI labels those `ai-unreviewed` and closes the PR). Config sets
+  `pr_footer: "none"` and `commit_trailer: "none"`; AI disclosure goes only in
+  the PR template checkboxes. `pr_lint.py` and `brief.py` honour `pr_footer`.
+- codama's default branch is `1.x`. `codama-idl/codama-rs` is noted as a Rust
+  sibling, not added as a target.
+
+
 ## 2026-11-28: commit attribution line
 
 - Commit messages now end with `Authored by KhomDev with AI assistance.` instead of a

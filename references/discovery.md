@@ -114,3 +114,11 @@ The repo cards in `repos/` list which areas are open to public work. Good starti
 | x402 | spec MUST statements vs. the mechanism code and tests |
 | nearcore, mpc, intents, agave | test health (C) and tooling/CLI only |
 | OpenZeppelin | NatSpec vs. behaviour, missing error-path tests (issue first) |
+| surfpool | local validator vs Agave behaviour, RPC/CLI, test fixtures |
+| solana-sdk | non-crypto crates only: packing/helpers, docs vs API, tests |
+| wincode | decode/length checks vs bincode, derive edge cases, fuzz corpus |
+| cargo-build-sbf | CLI flags, install/PATH, docs vs behaviour |
+| libraries | unpack/error paths on malformed input, no_std, docs |
+| program-examples | example builds, docs vs code, tests (issue first; examples only) |
+| kora | docs, CLI, examples, tests that fail safely; fee-theft/mispricing stays private |
+| codama | visitor/node docs vs generated output, lint, tests (never edit `generated/`) |

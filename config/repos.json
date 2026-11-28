@@ -1239,6 +1239,333 @@
       },
       "body_sections": [],
       "oss_dir": "krates"
+    },
+    "surfpool": {
+      "upstream": "solana-foundation/surfpool",
+      "fork": "KhomDev/surfpool",
+      "default_branch": "main",
+      "budget": 2,
+      "process": {
+        "issue_first": false,
+        "draft_first": false,
+        "cla": false,
+        "signed_commits": false
+      },
+      "title": {
+        "regex": "^(feat|fix|docs|doc|chore|test|refactor|perf|ci|build|style|revert)(\\([a-z0-9][a-z0-9/_.-]*\\))?!?: \\S.*$",
+        "max_len": 80,
+        "enforcement": "error"
+      },
+      "commit_subject_enforcement": "warn",
+      "ai_disclosure": "none",
+      "pr_body": "prose",
+      "changelog": "CHANGELOG.md is written by release-please from conventional PR titles; do not hand-edit",
+      "sources": [
+        "README.md",
+        "CHANGELOG.md",
+        ".github/workflows/rust.yml",
+        ".github/workflows/pr_title.yml"
+      ],
+      "card": "repos/surfpool.md",
+      "examples": {
+        "good": [
+          "fix: serve TPU QUIC so `solana program deploy` works with Agave 4.5",
+          "fix(core): reject time travel arithmetic overflow"
+        ],
+        "bad": [
+          "Fixed TPU QUIC",
+          "fix: Serve TPU QUIC."
+        ]
+      },
+      "body_sections": [],
+      "oss_dir": "surfpool"
+    },
+    "solana-sdk": {
+      "upstream": "anza-xyz/solana-sdk",
+      "fork": "KhomDev/solana-sdk",
+      "default_branch": "master",
+      "budget": 2,
+      "process": {
+        "issue_first": false,
+        "draft_first": false,
+        "cla": false,
+        "signed_commits": false
+      },
+      "title": {
+        "regex": "^\\S.*[^.]$",
+        "max_len": 80,
+        "enforcement": "warn"
+      },
+      "commit_subject_enforcement": "warn",
+      "ai_disclosure": "none",
+      "pr_body": "prose",
+      "changelog": "none",
+      "sources": [
+        "README.md",
+        "SECURITY.md",
+        ".github/workflows/main.yml"
+      ],
+      "card": "repos/solana-sdk.md",
+      "examples": {
+        "good": [
+          "solana-address: use is_valid_vartime() for PDAs",
+          "program-option: Fix infinite recursion in `COption::clone_from`"
+        ],
+        "bad": [
+          "Fixed the COption clone.",
+          "program-option: fix bug."
+        ]
+      },
+      "body_sections": [],
+      "oss_dir": "solana-sdk"
+    },
+    "wincode": {
+      "upstream": "anza-xyz/wincode",
+      "fork": "KhomDev/wincode",
+      "default_branch": "master",
+      "budget": 2,
+      "process": {
+        "issue_first": false,
+        "draft_first": false,
+        "cla": false,
+        "signed_commits": false
+      },
+      "title": {
+        "regex": "^(feat|fix|docs|doc|chore|test|refactor|perf|ci|build|style|revert)(\\([a-z0-9][a-z0-9/_.-]*\\))?!?: \\S.*$",
+        "max_len": 80,
+        "enforcement": "warn"
+      },
+      "commit_subject_enforcement": "warn",
+      "ai_disclosure": "none",
+      "pr_body": "prose",
+      "changelog": "none",
+      "sources": [
+        "README.md",
+        ".github/workflows/ci.yml"
+      ],
+      "card": "repos/wincode.md",
+      "examples": {
+        "good": [
+          "fix(len): validate length in write_bytes_needed to match write",
+          "fix(derive): don't panic on field-less repr(C) structs"
+        ],
+        "bad": [
+          "Fixed length check",
+          "fix(len): Validate length."
+        ]
+      },
+      "body_sections": [],
+      "oss_dir": "wincode"
+    },
+    "cargo-build-sbf": {
+      "upstream": "anza-xyz/cargo-build-sbf",
+      "fork": "KhomDev/cargo-build-sbf",
+      "default_branch": "master",
+      "budget": 1,
+      "process": {
+        "issue_first": false,
+        "draft_first": false,
+        "cla": false,
+        "signed_commits": false
+      },
+      "title": {
+        "regex": "^\\S.*[^.]$",
+        "max_len": 80,
+        "enforcement": "warn"
+      },
+      "commit_subject_enforcement": "warn",
+      "ai_disclosure": "none",
+      "pr_body": "prose",
+      "changelog": "none",
+      "sources": [
+        "README.md",
+        ".github/workflows/main.yml"
+      ],
+      "card": "repos/cargo-build-sbf.md",
+      "examples": {
+        "good": [
+          "fix: find rustc.exe on Windows when a non-default tools version is requested",
+          "feat: honor SOLANA_PLATFORM_TOOLS_DIR for the platform-tools cache"
+        ],
+        "bad": [
+          "Fixed rustc path.",
+          "Harden tool installation."
+        ]
+      },
+      "body_sections": [],
+      "oss_dir": "cargo-build-sbf"
+    },
+    "libraries": {
+      "upstream": "solana-program/libraries",
+      "fork": "KhomDev/libraries",
+      "default_branch": "main",
+      "budget": 1,
+      "process": {
+        "issue_first": false,
+        "draft_first": false,
+        "cla": false,
+        "signed_commits": false
+      },
+      "title": {
+        "regex": "^[a-z0-9][a-z0-9/_-]*(\\([a-z0-9][a-z0-9/_.-]*\\))?!?: \\S.*$",
+        "max_len": 80,
+        "enforcement": "warn"
+      },
+      "commit_subject_enforcement": "warn",
+      "ai_disclosure": "none",
+      "pr_body": "prose",
+      "changelog": "none",
+      "sources": [
+        "README.md",
+        "Makefile",
+        ".github/workflows/main.yml"
+      ],
+      "card": "repos/libraries.md",
+      "examples": {
+        "good": [
+          "tlv-account-resolution: error instead of panicking on malformed input",
+          "collections: write wincode vec elements via schema to match reader"
+        ],
+        "bad": [
+          "Fixed panic",
+          "tlv-account-resolution: error instead of panicking."
+        ]
+      },
+      "body_sections": [],
+      "oss_dir": "libraries"
+    },
+    "program-examples": {
+      "upstream": "solana-foundation/program-examples",
+      "fork": "KhomDev/program-examples",
+      "default_branch": "main",
+      "budget": 2,
+      "process": {
+        "issue_first": true,
+        "draft_first": false,
+        "cla": false,
+        "signed_commits": true
+      },
+      "title": {
+        "regex": "^(feat|fix|docs|doc|chore|test|refactor|perf|ci|build|style|revert)(\\([a-z0-9][a-z0-9/_.-]*\\))?!?: \\S.*$",
+        "max_len": 80,
+        "enforcement": "error"
+      },
+      "commit_subject_enforcement": "error",
+      "commit_trailer": "none",
+      "pr_footer": "none",
+      "ai_disclosure": "required",
+      "pr_body": "template",
+      "changelog": "none",
+      "sources": [
+        "CONTRIBUTING.md",
+        "AGENTS.md",
+        ".github/PULL_REQUEST_TEMPLATE.md"
+      ],
+      "card": "repos/program-examples.md",
+      "examples": {
+        "good": [
+          "fix(token-swap): issue LP shares proportionally after fee growth",
+          "docs(merkle-tree-token-claimer): point the padding comment at the Rust generator"
+        ],
+        "bad": [
+          "Add Token-2022 example",
+          "fix(token-swap): Issue LP shares."
+        ]
+      },
+      "body_sections": [
+        "Linked issue",
+        "What and why",
+        "Testing",
+        "AI disclosure"
+      ],
+      "oss_dir": "program-examples"
+    },
+    "kora": {
+      "upstream": "solana-foundation/kora",
+      "fork": "KhomDev/kora",
+      "default_branch": "main",
+      "budget": 1,
+      "process": {
+        "issue_first": true,
+        "draft_first": false,
+        "cla": false,
+        "signed_commits": true
+      },
+      "title": {
+        "regex": "^(feat|fix|docs|doc|chore|test|refactor|perf|ci|build|style|revert)(\\([a-z0-9][a-z0-9/_.-]*\\))?!?: \\S.*$",
+        "max_len": 80,
+        "enforcement": "error"
+      },
+      "commit_subject_enforcement": "error",
+      "commit_trailer": "none",
+      "pr_footer": "none",
+      "ai_disclosure": "required",
+      "pr_body": "template",
+      "changelog": "CHANGELOG.md is generated from conventional commit titles; do not hand-edit",
+      "sources": [
+        "CONTRIBUTING.md",
+        "CLAUDE.md",
+        "AGENTS.md",
+        "SECURITY.md",
+        ".github/PULL_REQUEST_TEMPLATE.md",
+        "justfile"
+      ],
+      "card": "repos/kora.md",
+      "examples": {
+        "good": [
+          "fix(payment): count payments only into accounts only Kora can close",
+          "fix(bundle): enforce strict fixed pricing when signing bundles"
+        ],
+        "bad": [
+          "Fix payment destination",
+          "fix(payment): Count payments."
+        ]
+      },
+      "body_sections": [
+        "Linked issue",
+        "What and why",
+        "Testing",
+        "AI disclosure"
+      ],
+      "oss_dir": "kora"
+    },
+    "codama": {
+      "upstream": "codama-idl/codama",
+      "fork": "KhomDev/codama",
+      "default_branch": "1.x",
+      "budget": 2,
+      "process": {
+        "issue_first": false,
+        "draft_first": false,
+        "cla": false,
+        "signed_commits": false
+      },
+      "title": {
+        "regex": "^(feat|fix|docs|doc|chore|test|refactor|perf|ci|build|style|revert)(\\([a-z0-9][a-z0-9/_.-]*\\))?!?: \\S.*$",
+        "max_len": 80,
+        "enforcement": "warn"
+      },
+      "commit_subject_enforcement": "warn",
+      "ai_disclosure": "none",
+      "pr_body": "prose",
+      "changelog": ".changeset (npx changeset add --empty); never edit CHANGELOG.md",
+      "sources": [
+        "CONTRIBUTING.md",
+        "package.json"
+      ],
+      "card": "repos/codama.md",
+      "examples": {
+        "good": [
+          "fix(library): validate root structure at the JSON boundary",
+          "build(deps-dev): bump vitest from 5.1.0 to 5.1.1"
+        ],
+        "bad": [
+          "Fix JSON validation",
+          "fix(library): Validate root structure."
+        ]
+      },
+      "body_sections": [],
+      "oss_dir": "codama"
     }
   }
 }

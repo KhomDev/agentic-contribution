@@ -126,6 +126,15 @@ class Brief(unittest.TestCase):
         self.assertIn("PRIVATE REPO NOTES", prompt)
         self.assertIn("notes/mpc/exclusions.md", prompt)
 
+
+    def test_forbidden_footer_repos_omit_it_from_the_brief(self):
+        prompt = brief.build("kora", "t", CONFIG)
+        self.assertNotIn(CONFIG["footer"], prompt)
+        self.assertIn("ai-unreviewed", prompt)
+        self.assertNotIn("the footer line below is enough", prompt)
+        prompt = brief.build("docs", "t", CONFIG)
+        self.assertIn(CONFIG["footer"], prompt)
+
     def test_section_errors(self):
         with self.assertRaises(ValueError):
             brief.section("# nothing here", "Agent rules block")

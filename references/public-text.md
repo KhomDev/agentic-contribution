@@ -46,6 +46,11 @@ Fixes #<n>.
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 ```
 
+kora and program-examples are the exception: their CI closes a PR that includes
+this footer, a `Co-Authored-By: Claude` trailer, or similar tool attribution.
+Leave the footer off (`pr_footer: "none"`) and put the required AI disclosure
+only in the PR template checkboxes.
+
 Foundry is the exception: 2-4 paragraphs of prose with no headings, lists or command lists (its
 AGENTS.md).
 

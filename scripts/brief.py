@@ -68,12 +68,25 @@ def build(repo_key: str, task: str, config: dict, discover: bool = False) -> str
         "KNOWLEDGE_GENERAL": _paths(root, config.get("knowledge_general", [])),
         "KNOWLEDGE_PATHS": _paths(root, repo["knowledge"]),
         "REPO_KEY": repo_key,
-        "FOOTER": config["footer"],
         "DISCLOSURE_RULE": (
-            "REQUIRED. Add one plain sentence before the footer saying how AI was used, e.g. "
-            "\"Most of this change was written with Claude Code; I reviewed every line.\""
-            if repo["ai_disclosure"] == "required"
-            else "the footer line below is enough."
+            "REQUIRED. In the PR template, check exactly one AI disclosure box and name the tool "
+            "and the extent, e.g. \"Claude Code wrote the tests; I wrote and reviewed everything else.\" "
+            "Do not add a Generated with Claude Code footer; the template checkbox is the disclosure."
+            if repo.get("pr_footer", "required") == "none" and repo["ai_disclosure"] == "required"
+            else (
+                "REQUIRED. Add one plain sentence before the footer saying how AI was used, e.g. "
+                "\"Most of this change was written with Claude Code; I reviewed every line.\""
+                if repo["ai_disclosure"] == "required"
+                else "the footer line below is enough."
+            )
+        ),
+        "FOOTER_RULE": (
+            "Do not add a Generated with Claude Code footer, a Co-Authored-By: Claude trailer, "
+            "a cursor/ or codex/ branch name, or the Authored by KhomDev line. This repo's CI "
+            "labels those ai-unreviewed and closes the PR. Put the required AI disclosure only "
+            "in the PR template checkboxes."
+            if repo.get("pr_footer", "required") == "none"
+            else "Every PR body draft ends with this exact line:\n     " + config["footer"]
         ),
     }
     common = fill(text_blocks(brief_md, "Common brief")[0], values)
