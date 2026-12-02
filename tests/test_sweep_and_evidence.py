@@ -1,5 +1,6 @@
 """sweep, refcheck, verify_draft, outcomes and the brief's placeholder guard, through a fake `gh`."""
 
+import contextlib
 import io
 import json
 import subprocess
@@ -15,7 +16,7 @@ import outcomes
 import refcheck
 import sweep
 import verify_draft
-from _common import EXAMPLE_LOCAL_PATH, Gh, load_config
+from _common import EXAMPLE_LOCAL_PATH, Gh, GhError, load_config
 
 CONFIG = load_config(local=EXAMPLE_LOCAL_PATH)
 SINCE = "2026-11-22T12:00:00Z"
@@ -112,6 +113,78 @@ class Sweep(unittest.TestCase):
         self.assertIn("now closed", text)
         self.assertIn("outside the program", text)
         self.assertIn("bots: greptile-apps", text)
+
+
+def node(r, typename="Issue", state=None):
+    """A GraphQL search node for the REST row `r`."""
+    return {"__typename": typename, "number": r["number"], "url": r["url"], "title": r["title"],
+            "state": state or r["state"].upper(), "updatedAt": r["updatedAt"], "closedAt": r["closedAt"],
+            "repository": r["repository"]}
+
+
+class RateLimitedSearch:
+    """Wraps a FakeGh: REST search fails with `stderr`, GraphQL search answers from `pages`."""
+
+    def __init__(self, inner, pages, stderr="HTTP 403: You have exceeded a secondary rate limit."):
+        self.inner, self.pages, self.stderr, self.queries = inner, pages, stderr, []
+
+    @property
+    def calls(self):
+        return self.inner.calls
+
+    def __call__(self, args):
+        args = list(args)
+        if args[1] == "search":
+            self.inner.calls.append(args)
+            return subprocess.CompletedProcess(args, 1, "", self.stderr)
+        if args[1:3] == ["api", "graphql"]:
+            self.inner.calls.append(args)
+            q = next(a[2:] for a in args if a.startswith("q="))
+            after = next((a[6:] for a in args if a.startswith("after=")), None)
+            self.queries.append((q, after))
+            nodes, cursor = self.pages[(q, after)]
+            return subprocess.CompletedProcess(args, 0, json.dumps({"data": {"search": {
+                "pageInfo": {"hasNextPage": cursor is not None, "endCursor": cursor}, "nodes": nodes}}}), "")
+        return self.inner(args)
+
+
+class SweepFallback(unittest.TestCase):
+    def pages(self):
+        mpc = row("near/mpc", 5257, "2026-11-23T08:15:46Z", is_pr=True)
+        docs = row("near/docs", 3190, "2026-11-20T18:48:05Z", is_pr=True)
+        foundry = row("foundry-rs/foundry", 18664, "2026-11-23T14:59:48Z", state="closed",
+                      closed="2026-11-23T14:59:49Z")
+        day = SINCE[:10]
+        return {
+            ("author:KhomDev is:pr is:open", None): ([node(mpc, "PullRequest"), node(docs, "PullRequest")], None),
+            (f"author:KhomDev updated:>={day}", None): ([node(foundry)], "c1"),
+            (f"author:KhomDev updated:>={day}", "c1"): ([node(mpc, "PullRequest")], None),
+            (f"commenter:KhomDev updated:>={day}", None): (
+                [node(row("near/mpc", 1852, "2026-11-24T16:00:00Z")), {},
+                 node(row("someone/else", 1, "2026-11-23T00:00:00Z"))], None),
+        }
+
+    def test_rate_limited_search_falls_back_to_graphql(self):
+        rest = {(r["repo"], r["number"]): r["verdict"]
+                for r in sweep.sweep(Gh(runner=Sweep().fake()), CONFIG, SINCE)}
+        runner = RateLimitedSearch(Sweep().fake(), self.pages())
+        with redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()) as err:
+            results = sweep.sweep(Gh(runner=runner), CONFIG, SINCE)
+        self.assertEqual({(r["repo"], r["number"]): r["verdict"] for r in results}, rest)
+        self.assertEqual(len(runner.queries), 4, "the second page of the author search was fetched")
+        self.assertEqual(err.getvalue().count("using GraphQL"), 3)
+
+    def test_graphql_rows_match_the_rest_shape(self):
+        pr = row("near/mpc", 5257, "2026-11-23T08:15:46Z", state="merged", is_pr=True)
+        runner = RateLimitedSearch(FakeGh(), {("q", None): ([node(pr, "PullRequest", "MERGED")], None)})
+        [got] = sweep.graphql_search(Gh(runner=runner), "q")
+        self.assertEqual(got, pr, "state is lowercased as REST reports it, and __typename becomes isPullRequest")
+
+    def test_other_search_errors_still_raise(self):
+        runner = RateLimitedSearch(Sweep().fake(), {}, stderr="HTTP 422: Validation Failed")
+        with self.assertRaises(GhError):
+            sweep.sweep(Gh(runner=runner), CONFIG, SINCE)
+        self.assertEqual(runner.queries, [])
 
 
 class RefCheck(unittest.TestCase):

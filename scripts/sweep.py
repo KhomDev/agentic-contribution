@@ -19,7 +19,8 @@ thing a reviewer sees.
     python scripts/sweep.py --json --no-ci
 
 Read-only on GitHub. Calls `Gh.guard()` first; cost is about 3 REST calls per
-moved item plus one per open PR for checks.
+moved item plus one per open PR for checks. When REST search is rate limited,
+the three searches fall back to GraphQL search, and a note goes to stderr.
 """
 
 from __future__ import annotations
@@ -32,12 +33,19 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import ledger  # noqa: E402
-from _common import Gh, is_bot, ledger_path, load_config, repo_by_upstream  # noqa: E402
+from _common import Gh, GhError, is_bot, ledger_path, load_config, repo_by_upstream  # noqa: E402
 
 SEARCH_FIELDS = "repository,number,url,updatedAt,title,state,isPullRequest,closedAt"
 PR_FIELDS = "repository,number,url,updatedAt,title,state"
 VERDICT_ORDER = {"OWED": 0, "STATE": 1, "BOT": 2, "QUIET": 3}
 FAILING = {"FAILURE", "ERROR", "TIMED_OUT", "CANCELLED", "ACTION_REQUIRED", "STARTUP_FAILURE"}
+SEARCH_LIMIT = 200
+_NODE = "number url title state updatedAt closedAt repository { nameWithOwner }"
+GRAPHQL_SEARCH = (
+    "query($q: String!, $after: String) { search(query: $q, type: ISSUE, first: 100, after: $after) {"
+    " pageInfo { hasNextPage endCursor } nodes { __typename"
+    f" ... on Issue {{ {_NODE} }} ... on PullRequest {{ {_NODE} }} }} }} }}"
+)
 
 
 def iso(dt: datetime) -> str:
@@ -62,12 +70,49 @@ def candidates(gh: Gh, author: str, since: str) -> list[dict]:
                 item["is_pr"] = True
                 item["open_pr"] = item["state"] == "open"
 
-    keep(gh.json("search", "prs", "--author", author, "--state", "open", "--limit", "200",
-                 "--json", PR_FIELDS), is_pr=True)
-    for role in ("--author", "--commenter"):
-        keep(gh.json("search", "issues", role, author, "--include-prs", "--updated", f">={day}",
-                     "--limit", "200", "--json", SEARCH_FIELDS))
+    keep(search(gh, ["prs", "--author", author, "--state", "open", "--limit", str(SEARCH_LIMIT),
+                     "--json", PR_FIELDS], f"author:{author} is:pr is:open"), is_pr=True)
+    for role in ("author", "commenter"):
+        keep(search(gh, ["issues", f"--{role}", author, "--include-prs", "--updated", f">={day}",
+                         "--limit", str(SEARCH_LIMIT), "--json", SEARCH_FIELDS],
+                    f"{role}:{author} updated:>={day}"))
     return sorted(found.values(), key=lambda i: (i["repo"].lower(), i["number"]))
+
+
+def search(gh: Gh, rest_args: list[str], query: str) -> list[dict]:
+    """`gh search <rest_args>`, or the same query through GraphQL when REST search is rate limited.
+
+    REST search has its own secondary rate limit, which can refuse one account's
+    searches for a long time while GraphQL search still answers.
+    """
+    try:
+        return gh.json("search", *rest_args) or []
+    except GhError as err:
+        if "rate limit" not in str(err).lower():
+            raise
+        print(f"sweep: REST search rate limited; using GraphQL for {query!r}", file=sys.stderr)
+        return graphql_search(gh, query)
+
+
+def graphql_search(gh: Gh, query: str, limit: int = SEARCH_LIMIT) -> list[dict]:
+    """Issues and PRs matching `query`, in the row shape `gh search --json` returns."""
+    rows: list[dict] = []
+    after = None
+    while len(rows) < limit:
+        args = ["api", "graphql", "-f", f"query={GRAPHQL_SEARCH}", "-f", f"q={query}"]
+        if after:
+            args += ["-f", f"after={after}"]
+        page = gh.json(*args)["data"]["search"]
+        for node in page["nodes"]:
+            if not node:
+                continue
+            kind = node.pop("__typename")
+            rows.append({**node, "isPullRequest": kind == "PullRequest",
+                         "state": node["state"].lower()})
+        if not page["pageInfo"]["hasNextPage"]:
+            break
+        after = page["pageInfo"]["endCursor"]
+    return rows[:limit]
 
 
 def events(gh: Gh, item: dict, since: str) -> list[dict]:
