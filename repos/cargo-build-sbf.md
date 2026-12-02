@@ -39,3 +39,10 @@ must stay reproducible and match the docs.
 | Title | Enforcement is `warn` because merged titles mix conventional and sentence forms |
 | Fork | `KhomDev/cargo-build-sbf` (created 2026-11-28, operator-approved). `verify/*` branches for oss-ci only; never push to upstream. |
 | Budget | 1 open PR |
+
+## Lessons
+
+- 2026-12-02, PR #128 review: the maintainer called the diff sloppy. No comment that restates the code
+  or says what the code "used to do", no explanatory comment in test fixtures, and say a thing once
+  (the test, the fixture and the assert messages each said "must not panic"). Write tests in the
+  `assert_cmd` predicate style already in `tests/crates.rs` (`.assert().failure().stderr(...)`).

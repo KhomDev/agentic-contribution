@@ -90,6 +90,16 @@ YOUR LIMITS (never cross them)
         --body-file <body.md> --commit-file <commit.txt>
    (add --comment for an issue body, comment or reply). It must report 0
    errors; explain any warning in Open questions.
+12. Code and comments. Write the diff a careful maintainer would write, and no more. On
+   2026-12-02 a maintainer called one of our PRs sloppy (cargo-build-sbf #128): comments that
+   restated the code or said what it "used to do", explanatory comments in test fixtures, and the
+   same point said three times (test name, fixture comment, assert message all "must not panic").
+   So: add a code comment only when the why is not visible from the code (a hidden constraint, a
+   workaround, a platform quirk), keep it to one line, and match the comment density of the
+   surrounding file. No doc comments on private items, no section banners, no "// Test that ..."
+   headers, no narration of the change. Say each thing once. Reuse the repo's test helpers and
+   assertion style instead of new scaffolding. Before handing back, read your own diff as the
+   maintainer would and delete every comment, message or test name that adds nothing.
 
 PRIVATE KNOWLEDGE (read-only, for orientation; cite none of it publicly)
 Before choosing work, read what the operator's workspace already knows:

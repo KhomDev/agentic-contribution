@@ -118,6 +118,10 @@ authenticated `gh`.
   `bn254`, `curve25519`, `ed25519-program` and the hasher crates); fee-theft or mispricing
   findings in kora (private security note only); plus every held item in the private overlay
   (`private_rules`).
+- **No slop in the diff.** Comments that restate the code, narration in test fixtures and repeated
+  messages get a PR called sloppy (cargo-build-sbf #128). Agents are told in item 12 of
+  [references/agent-brief.md](references/agent-brief.md); the orchestrator deletes such comments
+  during verification too.
 - **Knowledge is read-only.** Never write into the overlay's knowledge paths, and never quote them
   publicly.
 - **This skill is public.** Private paths, names and held items live only in `local/config.json`.

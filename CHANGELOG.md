@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-02: no slop comments in agent diffs
+
+- After the cargo-build-sbf #128 review (sloppy diff: restating comments, fixture narration, the same
+  point in test name, fixture and assert), agents get brief item 12: comment only the non-obvious
+  why, one line, and read their own diff before handing back.
+- `references/public-text.md` has a "Code comments and test text" section; SKILL.md's rules list it.
+- `repos/cargo-build-sbf.md` keeps the repo-specific lesson.
+
 ## 2026-11-28 (c): forks for the eight Solana targets
 
 - The operator approved forks for the eight new repos. `KhomDev/surfpool`, `KhomDev/solana-sdk`,

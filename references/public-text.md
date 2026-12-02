@@ -54,6 +54,18 @@ only in the PR template checkboxes.
 Foundry is the exception: 2-4 paragraphs of prose with no headings, lists or command lists (its
 AGENTS.md).
 
+## Code comments and test text
+
+Comments, assert messages and test names are part of the diff, and reviewers read them first. A
+maintainer called a PR of ours sloppy for comments that restated the code, narration in test
+fixtures, and one point repeated across the test, the fixture and the assert (cargo-build-sbf #128,
+2026-12-02). So:
+
+- Comment only the why that the code cannot show, in one line, at the density of the file around it.
+- No comments that restate the code or describe what it used to do, no banners, no "// Test that".
+- Say each point once. A test name, its fixture and its assert message should not all carry the same
+  sentence.
+
 ## Review replies
 
 - One reply per thread: "Fixed in <sha>: <one line on what changed>". If you disagree, give the
