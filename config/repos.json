@@ -496,7 +496,7 @@
     },
     "cargo-near": {
       "upstream": "near/cargo-near",
-      "fork": null,
+      "fork": "KhomDev/cargo-near",
       "default_branch": "main",
       "budget": 2,
       "process": {

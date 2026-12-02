@@ -1,8 +1,8 @@
 # cargo-near: `near/cargo-near`
 
 Sources: the repo `README.md` (it has no CONTRIBUTING and no PR template), CI workflows and the merge
-history, read 2026-11-20. The KhomDev fork does not exist yet. Create it (`gh repo fork near/cargo-near
---clone=false`) only once the operator approves the first PR.
+history, read 2026-11-20. The fork KhomDev/cargo-near was created on 2026-12-02 on operator
+approval, for the #494 benchmark round.
 
 ## Agent rules block
 

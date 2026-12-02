@@ -1,5 +1,6 @@
 """The documentation is part of the product: check its shape, links and the prompt builder."""
 
+import copy
 import re
 import unittest
 
@@ -117,7 +118,9 @@ class Brief(unittest.TestCase):
         self.assertNotIn("REQUIRED. Add one plain sentence", brief.build("docs", "t", CONFIG))
 
     def test_missing_fork_is_explained(self):
-        prompt = brief.build("cargo-near", "t", CONFIG)
+        config = copy.deepcopy(CONFIG)
+        config["repos"]["cargo-near"]["fork"] = None
+        prompt = brief.build("cargo-near", "t", config)
         self.assertIn("none yet", prompt)
 
     def test_knowledge_paths_are_absolute(self):
