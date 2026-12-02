@@ -218,8 +218,10 @@ class Cli(unittest.TestCase):
                 fh.write(X402_BODY)
             import io
             from contextlib import redirect_stdout
+            from unittest import mock
 
-            with redirect_stdout(io.StringIO()) as out:
+            # main() loads the private overlay by default; the fixture is built from the public config.
+            with mock.patch.object(pr_lint, "load_config", return_value=CONFIG), redirect_stdout(io.StringIO()) as out:
                 self.assertEqual(pr_lint.main(["--repo", "x402", "--title", "fix(near): evict expired entries", "--body-file", good]), 0)
                 self.assertEqual(pr_lint.main(["--repo", "x402", "--title", "Evict expired entries", "--body-file", good]), 1)
             self.assertIn("x402: 1 error(s)", out.getvalue())
