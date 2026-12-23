@@ -21,6 +21,10 @@ thing a reviewer sees.
 Read-only on GitHub. Calls `Gh.guard()` first; cost is about 3 REST calls per
 moved item plus one per open PR for checks. When REST search is rate limited,
 the three searches fall back to GraphQL search, and a note goes to stderr.
+
+Items are read `WORKERS` at a time, and a failed read is retried once. If it
+fails again the sweep stops with that error and `--mark` records nothing, so a
+partial sweep never moves the window forward.
 """
 
 from __future__ import annotations
@@ -28,6 +32,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -40,6 +45,7 @@ PR_FIELDS = "repository,number,url,updatedAt,title,state"
 VERDICT_ORDER = {"OWED": 0, "STATE": 1, "BOT": 2, "QUIET": 3}
 FAILING = {"FAILURE", "ERROR", "TIMED_OUT", "CANCELLED", "ACTION_REQUIRED", "STARTUP_FAILURE"}
 SEARCH_LIMIT = 200
+WORKERS = 6  # parallel gh processes; more risks GitHub's secondary rate limit
 _NODE = "number url title state updatedAt closedAt repository { nameWithOwner }"
 GRAPHQL_SEARCH = (
     "query($q: String!, $after: String) { search(query: $q, type: ISSUE, first: 100, after: $after) {"
@@ -164,17 +170,35 @@ def failing_checks(gh: Gh, item: dict) -> dict:
             "review_decision": data.get("reviewDecision")}
 
 
+def retry_once(read, *args):
+    """`read(*args)`, tried again after a failure unless GitHub is rate limiting us."""
+    try:
+        return read(*args)
+    except GhError as err:
+        if "rate limit" in str(err).lower():
+            raise
+        return read(*args)
+
+
 def sweep(gh: Gh, config: dict, since: str, with_ci: bool = True) -> list[dict]:
     author = config["author"]
     gh.guard()
-    results = []
-    for item in candidates(gh, author, since):
+
+    def read(item: dict) -> dict:
         moved = item["updated"] >= since
-        row = classify(item, events(gh, item, since) if moved else [], author, since, config)
+        evts = retry_once(events, gh, item, since) if moved else []
+        row = classify(item, evts, author, since, config)
         row["program"] = repo_by_upstream(config, item["repo"])
         if with_ci and item["open_pr"]:
-            row.update(failing_checks(gh, item))
-        results.append(row)
+            row.update(retry_once(failing_checks, gh, item))
+        return row
+
+    items = candidates(gh, author, since)
+    pool = ThreadPoolExecutor(max_workers=WORKERS)
+    try:
+        results = list(pool.map(read, items))
+    finally:
+        pool.shutdown(cancel_futures=True)
     results.sort(key=lambda r: (VERDICT_ORDER[r["verdict"]], r["repo"].lower(), r["number"]))
     return results
 

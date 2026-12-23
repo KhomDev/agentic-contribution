@@ -5,9 +5,11 @@ import io
 import json
 import subprocess
 import tempfile
+import threading
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
+from unittest import mock
 
 from _helpers import FakeGh, quota
 
@@ -185,6 +187,61 @@ class SweepFallback(unittest.TestCase):
         with self.assertRaises(GhError):
             sweep.sweep(Gh(runner=runner), CONFIG, SINCE)
         self.assertEqual(runner.queries, [])
+
+
+class FailingRead:
+    """Wraps a FakeGh: the first `times` calls whose arguments contain `match` fail with `stderr`."""
+
+    def __init__(self, inner, match, times, stderr="connection reset"):
+        self.inner, self.match, self.times, self.stderr = inner, match, times, stderr
+        self.hits, self.lock = 0, threading.Lock()
+
+    def __call__(self, args):
+        if any(self.match in a for a in args):
+            with self.lock:
+                self.hits += 1
+                fail = self.hits <= self.times
+            if fail:
+                return subprocess.CompletedProcess(args, 1, "", self.stderr)
+        return self.inner(args)
+
+
+class SweepParallel(unittest.TestCase):
+    def test_items_are_read_in_parallel(self):
+        inner, barrier = Sweep().fake(), threading.Barrier(2, timeout=10)
+
+        def runner(args):
+            if "/issues/5257/comments" in args[-1] or "/issues/1852/comments" in args[-1]:
+                barrier.wait()  # breaks unless both items are being read at once
+            return inner(args)
+
+        self.assertEqual(sweep.sweep(Gh(runner=runner), CONFIG, SINCE),
+                         sweep.sweep(Gh(runner=Sweep().fake()), CONFIG, SINCE))
+
+    def test_one_failed_read_is_retried(self):
+        want = sweep.sweep(Gh(runner=Sweep().fake()), CONFIG, SINCE)
+        for match in ("pulls/5257/comments", "statusCheckRollup,mergeStateStatus,reviewDecision"):
+            with self.subTest(match):
+                runner = FailingRead(Sweep().fake(), match, times=1)
+                self.assertEqual(sweep.sweep(Gh(runner=runner), CONFIG, SINCE), want)
+
+    def test_rate_limit_is_not_retried(self):
+        runner = FailingRead(Sweep().fake(), "pulls/5257/comments", times=9, stderr="API rate limit exceeded")
+        with self.assertRaises(GhError):
+            sweep.sweep(Gh(runner=runner), CONFIG, SINCE)
+        self.assertEqual(runner.hits, 1)
+
+    def test_failed_sweep_does_not_mark(self):
+        runner = FailingRead(Sweep().fake(), "pulls/5257/comments", times=9)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "state.json"
+            before = json.dumps({"version": 1, "last_sweep": SINCE, "items": [], "launches": []})
+            path.write_text(before, encoding="utf-8")
+            with mock.patch.object(sweep, "Gh", lambda **kw: Gh(runner=runner, **kw)), \
+                    mock.patch.object(sweep, "load_config", lambda: CONFIG), self.assertRaises(GhError):
+                sweep.main(["--mark", "--ledger", str(path)])
+            self.assertEqual(path.read_text(encoding="utf-8"), before)
+        self.assertEqual(runner.hits, 2)
 
 
 class RefCheck(unittest.TestCase):

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-23: the sweep reads items in parallel
+
+- `sweep.py` reads 6 items at a time instead of one. On 23 Dec the serial sweep was still running
+  after 110 s; reading the same 98 items 6 at a time took 32 s.
+- A failed read is retried once, except on a rate limit. If it fails again the sweep stops and
+  `--mark` records nothing.
+
 ## 2026-12-02: no slop comments in agent diffs
 
 - After the cargo-build-sbf #128 review (sloppy diff: restating comments, fixture narration, the same
