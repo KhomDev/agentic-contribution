@@ -131,7 +131,9 @@ class Brief(unittest.TestCase):
 
 
     def test_forbidden_footer_repos_omit_it_from_the_brief(self):
+        self.assertIn("template checkboxes", brief.build("program-examples", "t", CONFIG))
         prompt = brief.build("kora", "t", CONFIG)
+        self.assertNotIn("template checkboxes", prompt, "kora's template has no AI disclosure since #821")
         self.assertNotIn(CONFIG["footer"], prompt)
         self.assertIn("ai-unreviewed", prompt)
         self.assertNotIn("the footer line below is enough", prompt)

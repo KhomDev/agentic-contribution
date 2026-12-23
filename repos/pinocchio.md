@@ -1,7 +1,8 @@
 # Pinocchio: `anza-xyz/pinocchio`
 
-Sources: `README.md`, `SECURITY.MD`, `package.json` and `.github/workflows/main.yml` from `main`,
-read 2026-11-24. The repo has no CONTRIBUTING file or PR template.
+Sources: `README.md`, `SECURITY.MD`, `Makefile` and `.github/workflows/main.yml` from `main`,
+read 2026-11-24. CI re-read 2026-12-19 and 2026-12-23 after #482 (16 Dec) replaced the pnpm scripts and
+`package.json` with a `Makefile`. The repo has no CONTRIBUTING file or PR template.
 
 ## Agent rules block
 
@@ -25,10 +26,13 @@ and unsafe-code soundness are critical.
    `programs/token: Return Result from Account::state`,
    `sdk: Use bpf cfg for sol_get_sysvar in impl_sysvar_get`.
 
-5. BEFORE HANDING BACK, on CI, through the pnpm scripts for the member you
-   changed: `pnpm format <member>`, `pnpm clippy <member>`, `pnpm test <member>`,
-   `pnpm doc <member>`, `pnpm hack <member>`, plus `pnpm spellcheck`
-   (members come from scripts/setup/members.mts).
+5. BEFORE HANDING BACK, on CI, through the Makefile targets for the member
+   you changed: `make format-check-<member>`, `make clippy-<member>`,
+   `make test-<member>`, `make build-doc-<member>` (with
+   `RUSTDOCFLAGS="--cfg docsrs -D warnings"`), `make powerset-<member>`, plus
+   `make spellcheck` and `make sort-check`. The member is its path with `/`
+   replaced by `-`, e.g. `programs-token`. The Makefile pins the stable and
+   nightly toolchains it uses.
 ```
 
 ## Orchestrator notes

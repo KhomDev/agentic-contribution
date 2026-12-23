@@ -427,7 +427,8 @@
       "pr_body": "template",
       "changelog": "none (release-plz generates CHANGELOG.md from conventional commits)",
       "sources": [
-        "README.md"
+        "README.md",
+        "CONTRIBUTING.md"
       ],
       "extra_sources": [
         {
@@ -992,7 +993,7 @@
       "sources": [
         "README.md",
         "SECURITY.MD",
-        "package.json",
+        "Makefile",
         ".github/workflows/main.yml"
       ],
       "card": "repos/pinocchio.md",
@@ -1499,7 +1500,7 @@
       "commit_subject_enforcement": "error",
       "commit_trailer": "none",
       "pr_footer": "none",
-      "ai_disclosure": "required",
+      "ai_disclosure": "none",
       "pr_body": "template",
       "changelog": "CHANGELOG.md is generated from conventional commit titles; do not hand-edit",
       "sources": [
@@ -1524,8 +1525,7 @@
       "body_sections": [
         "Linked issue",
         "What and why",
-        "Testing",
-        "AI disclosure"
+        "Testing"
       ],
       "oss_dir": "kora"
     },

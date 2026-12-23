@@ -1,6 +1,8 @@
 # nearcore: `near/nearcore`
 
-Sources: `AGENTS.md` and `CONTRIBUTING.md` from `master`, read 2026-11-20.
+Sources: `AGENTS.md` and `CONTRIBUTING.md` from `master`, read 2026-11-20. Since #16968
+(2026-11-27) `AGENTS.md` delegates Rust style to `docs/practices/style.md`, which keeps the rules below.
+SPICE test rules re-read 2026-12-19 after #17142 and #17144.
 
 ## Agent rules block
 
@@ -8,7 +10,8 @@ Sources: `AGENTS.md` and `CONTRIBUTING.md` from `master`, read 2026-11-20.
 You are contributing to nearcore, the reference NEAR Protocol node. Code here
 runs every validator — correctness and determinism are critical.
 
-1. RUST STYLE (AGENTS.md): never use fully qualified paths such as
+1. RUST STYLE: read docs/practices/style.md (AGENTS.md points there). Among
+   its rules: never use fully qualified paths such as
    std::collections::HashMap::new(); add a `use`. Do not capitalize string
    literals in logs, errors, expect() or panic!(). Borrow from an Arc with
    `arc.as_ref()`, not `&*arc`.
@@ -17,6 +20,11 @@ runs every validator — correctness and determinism are critical.
    `cargo test --package <pkg> --features test_features -- <path::to::test> --exact --show-output`
    (include test_features only if the package defines it). Test-loop tests:
    read test-loop-tests/README.md and the examples first.
+   SPICE: ignore a test under SPICE with `#[ignore_spice("<reason>")]` above
+   `#[test]`, the reason starting `TODO(spice-test)...: <what is missing>` or
+   `intentional: <reason>`; a SPICE-only test uses `#[spice_only_test]`. Never
+   skip at runtime with `if ProtocolFeature::Spice.enabled(...) { return; }`.
+   scripts/check_spice_ignores.py enforces this on CI (AGENTS.md, #17144).
 
 3. FORMAT AND LINT: `cargo fmt` after every change; Python
    `scripts/formatting --fix`. Clippy only before committing, with exactly

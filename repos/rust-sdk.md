@@ -1,8 +1,11 @@
 # MCP Rust SDK: `modelcontextprotocol/rust-sdk`
 
 Sources: the repo `README.md` and `.github/instructions/fetch-mcp-doc.instructions.md`, plus the
-org-wide `modelcontextprotocol/modelcontextprotocol:AI_POLICY.md`, read 2026-11-20. The repo has no
-CONTRIBUTING and no PR template. CI runs commitlint (config-conventional) over every commit in the PR.
+org-wide `modelcontextprotocol/modelcontextprotocol:AI_POLICY.md`, read 2026-11-20, and
+`CONTRIBUTING.md` (in `docs/` until #1718, 20 Dec), read 2026-12-04 and 2026-12-23: discuss an idea
+before the PR, `just fix` for fmt and clippy, squash-merged; issues and PRs are triaged by a Codex
+labeller and then a weekly maintainer rotation (new issues within two business days). No PR
+template. CI runs commitlint (config-conventional) over every commit in the PR.
 
 ## Agent rules block
 

@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-23 (b): repo rules refreshed
+
+- Upstream rule changes from December, in the cards and `config/repos.json`: foundry (config
+  reference, z3 for symbolic tests), kora (no AI disclosure section since #821), mpc (whole-value
+  asserts, `expect` wording, module imports, zeroized secrets), nearcore (style guide moved, SPICE
+  test attributes), pinocchio (Makefile instead of pnpm), rust-sdk (contribution guide, now at the
+  repository root) and x402 (spec-only networks in the docs).
+- `brief.py` no longer tells kora agents to fill in a disclosure checkbox that no longer exists.
+
 ## 2026-12-23: the sweep reads items in parallel
 
 - `sweep.py` reads 6 items at a time instead of one. On 23 Dec the serial sweep was still running

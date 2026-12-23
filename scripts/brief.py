@@ -77,14 +77,22 @@ def build(repo_key: str, task: str, config: dict, discover: bool = False) -> str
                 "REQUIRED. Add one plain sentence before the footer saying how AI was used, e.g. "
                 "\"Most of this change was written with Claude Code; I reviewed every line.\""
                 if repo["ai_disclosure"] == "required"
-                else "the footer line below is enough."
+                else (
+                    "none; this repo asks for no AI disclosure and forbids tool attribution."
+                    if repo.get("pr_footer", "required") == "none"
+                    else "the footer line below is enough."
+                )
             )
         ),
         "FOOTER_RULE": (
             "Do not add a Generated with Claude Code footer, a Co-Authored-By: Claude trailer, "
             "a cursor/ or codex/ branch name, or the Authored by KhomDev line. This repo's CI "
-            "labels those ai-unreviewed and closes the PR. Put the required AI disclosure only "
-            "in the PR template checkboxes."
+            "labels those ai-unreviewed and closes the PR."
+            + (
+                " Put the required AI disclosure only in the PR template checkboxes."
+                if repo["ai_disclosure"] == "required"
+                else ""
+            )
             if repo.get("pr_footer", "required") == "none"
             else "Every PR body draft ends with this exact line:\n     " + config["footer"]
         ),

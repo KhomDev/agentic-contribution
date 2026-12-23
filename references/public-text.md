@@ -48,8 +48,9 @@ Fixes #<n>.
 
 kora and program-examples are the exception: their CI closes a PR that includes
 this footer, a `Co-Authored-By: Claude` trailer, or similar tool attribution.
-Leave the footer off (`pr_footer: "none"`) and put the required AI disclosure
-only in the PR template checkboxes.
+Leave the footer off (`pr_footer: "none"`). program-examples requires an AI
+disclosure: put it only in the PR template checkboxes. kora's template has had no
+disclosure section since #821.
 
 Foundry is the exception: 2-4 paragraphs of prose with no headings, lists or command lists (its
 AGENTS.md).

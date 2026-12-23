@@ -1,7 +1,7 @@
 # Kora: `solana-foundation/kora`
 
 Sources: `CONTRIBUTING.md`, `CLAUDE.md`, `AGENTS.md`, `SECURITY.md`,
-`.github/PULL_REQUEST_TEMPLATE.md` and `justfile` from `main`, read 2026-11-28.
+`.github/PULL_REQUEST_TEMPLATE.md` and `justfile` from `main`, read 2026-11-28; template and CONTRIBUTING re-read 2026-12-11.
 
 ## Agent rules block
 
@@ -23,9 +23,9 @@ test name or comment.
 2. SIGNED COMMITS are required. Do not add a `Generated with Claude Code`
    footer, a `Co-Authored-By: Claude` trailer, a `cursor/` or `codex/` branch
    name, or the `Authored by KhomDev with AI assistance.` line: CI labels
-   those `ai-unreviewed` and closes PRs left in that state. AI disclosure is
-   required in the PR template: check exactly one box and name the tool and
-   the extent if AI was used. Never bypass pre-commit hooks (`just fmt`, TS
+   those `ai-unreviewed` and closes PRs left in that state. The template no
+   longer has an AI disclosure section (removed in #821, 2026-12); leave no
+   tool attribution anywhere. Never bypass pre-commit hooks (`just fmt`, TS
    format, conventional-commit validation) with `--no-verify`.
 
 3. TITLE: conventional commits, because the changelog and version bump are
@@ -51,8 +51,8 @@ test name or comment.
 |---|---|
 | Lane | Issue lane first, same `accepted` / `Fixes #` rule as program-examples |
 | Off limits (public) | Fee-theft, mispricing, skipped fee-payer assertions, signer-handling or drain-guard bypasses: private security note only, then SECURITY.md (GitHub advisory). Do not hint at them in issues, PRs or tests |
-| Template | `## Linked issue`, `## What and why`, `## Testing`, `## AI disclosure` |
-| Footer / trailer | Forbidden (`pr_footer: "none"`, `commit_trailer: "none"`). Disclosure lives only in the template checkboxes |
+| Template | `## Linked issue`, `## What and why`, `## Testing` (AI disclosure section removed in #821) |
+| Footer / trailer | Forbidden (`pr_footer: "none"`, `commit_trailer: "none"`). No disclosure section since #821 |
 | Signed commits | Required (`process.signed_commits`) |
 | Security | SECURITY.md: private advisory, typically a response within 72 hours |
 | Agent docs | AGENTS.md points at CLAUDE.md; treat CLAUDE.md as binding. It documents Lighthouse no-op on signAndSend, ungated drain guards, payment-destination stability, V0 lookup-table resolution and middleware order |

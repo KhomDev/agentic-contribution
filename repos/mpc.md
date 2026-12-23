@@ -1,6 +1,7 @@
 # NEAR MPC (Chain Signatures): `near/mpc`
 
-Sources: `AGENTS.md` and `CONTRIBUTING.md` from `main`, read 2026-11-20. Both point to
+Sources: `AGENTS.md` and `CONTRIBUTING.md` from `main`, read 2026-11-20; `AGENTS.md` re-read
+2026-12-04 (#5347 whole-value asserts, #5408 module imports, #5362 zeroize secrets). Both point to
 `docs/development/engineering-standards.md`, which is mandatory reading before any code change.
 
 ## Agent rules block
@@ -15,10 +16,17 @@ assets — correctness is critical.
 
 2. TEST SHAPE. New tests are named `<system_under_test>__should_<assertion>`
    and use `// Given`, `// When`, `// Then` blocks. Same steps on different
-   inputs → one `rstest` test with named `#[case::...]`s, not copies.
+   inputs → one `rstest` test with named `#[case::...]`s, not copies. Assert
+   the whole value with one `assert_eq!(actual, expected)`, not `.contains()`,
+   `.len()` or one assert per field (new and changed assertions only).
 
 3. NO `as` NUMERIC CASTS. Use From for lossless conversions, TryFrom otherwise.
    Plain arithmetic in tests is fine (no checked_/saturating_ there).
+
+3b. EXPECT MESSAGES say what should hold, not what failed:
+   `expect("participant id should be smaller than u32::MAX")`.
+   No new dependency on a deprecated or unmaintained crate (check crates.io and
+   the README, not only cargo-deny).
 
 4. TEST-ONLY CODE is `#[cfg(test)]` or behind the crate's `test-utils`
    feature. Never `#[allow(dead_code)]` to keep it compiled.
@@ -29,7 +37,14 @@ assets — correctness is critical.
 
 6. PARSE, DON'T VALIDATE: validation returns a validated type, not a bool.
    Traits are named after the action (`ReadContractState`), and a referencing
-   type is declared before the type it references.
+   type is declared before the type it references. Import the module, not the
+   function: `use std::mem;` then `mem::take(..)` (macros, `pub use`, test
+   `use super::*` and generated code are exempt).
+
+6a. SECRETS IN MEMORY (keys, key shares, nonces and their encoded forms):
+   derive `ZeroizeOnDrop` (no manual Drop), wrap temporary buffers in
+   `zeroize::Zeroizing`, use a non-`Copy` type with redacted Debug, and size
+   secret buffers up front.
 
 7. FILES stay under 1000 lines (aim for 500). Do not split an existing large
    file unless asked; mention it instead.
