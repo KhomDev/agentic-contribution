@@ -1,7 +1,8 @@
 # Kora: `solana-foundation/kora`
 
 Sources: `CONTRIBUTING.md`, `CLAUDE.md`, `AGENTS.md`, `SECURITY.md`,
-`.github/PULL_REQUEST_TEMPLATE.md` and `justfile` from `main`, read 2026-11-28; template and CONTRIBUTING re-read 2026-12-11.
+`.github/PULL_REQUEST_TEMPLATE.md` and `justfile` from `main`, read 2026-11-28; template and CONTRIBUTING re-read 2026-12-11,
+`justfile` 2026-12-24.
 
 ## Agent rules block
 
@@ -54,6 +55,7 @@ test name or comment.
 | Template | `## Linked issue`, `## What and why`, `## Testing` (AI disclosure section removed in #821) |
 | Footer / trailer | Forbidden (`pr_footer: "none"`, `commit_trailer: "none"`). No disclosure section since #821 |
 | Signed commits | Required (`process.signed_commits`) |
+| Changelog | release-please since #870 (2026-12): do not hand-edit any `CHANGELOG.md` (root, `kora-deploy`, `sdks/ts`) or bump versions. `docs`, `test` and `refactor` titles no longer appear in it |
 | Security | SECURITY.md: private advisory, typically a response within 72 hours |
 | Agent docs | AGENTS.md points at CLAUDE.md; treat CLAUDE.md as binding. It documents Lighthouse no-op on signAndSend, ungated drain guards, payment-destination stability, V0 lookup-table resolution and middleware order |
 | Fork | `KhomDev/kora` (created 2026-11-28, operator-approved). `verify/*` branches for oss-ci only; never push to upstream. |

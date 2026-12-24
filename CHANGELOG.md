@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-24: issue-first list and December drift
+
+- surfpool is issue-first since its #1053: accepted issue, PR template, signed commits.
+- SKILL.md's issue-first list now names all eight repos; surfpool, kora, program-examples and
+  cairo-contracts were missing.
+- kora writes its changelogs with release-please since its #870.
+- litesvm (`CHANGELOG.md`) and libraries (`Makefile`) changed without a rule change.
+
 ## 2026-12-23 (b): repo rules refreshed
 
 - Upstream rule changes from December, in the cards and `config/repos.json`: foundry (config

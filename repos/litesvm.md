@@ -1,7 +1,7 @@
 # LiteSVM: `LiteSVM/litesvm`
 
 Sources: `README.md`, `CHANGELOG.md`, `justfile` and `.github/workflows/ci.yml` from `master`, read
-2026-11-24. The repo has no CONTRIBUTING file or PR template.
+2026-11-24 (`CHANGELOG.md` re-read 2026-12-24). The repo has no CONTRIBUTING file or PR template.
 
 ## Agent rules block
 

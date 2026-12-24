@@ -1,7 +1,7 @@
 # Solana program libraries: `solana-program/libraries`
 
 Sources: `README.md`, `Makefile` and `.github/workflows/main.yml` from `main`,
-read 2026-11-28. The repo has no CONTRIBUTING file or PR template.
+read 2026-11-28 (`Makefile` re-read 2026-12-24). The repo has no CONTRIBUTING file or PR template.
 
 ## Agent rules block
 

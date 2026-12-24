@@ -1508,7 +1508,7 @@
       "pr_footer": "none",
       "ai_disclosure": "none",
       "pr_body": "template",
-      "changelog": "CHANGELOG.md is generated from conventional commit titles; do not hand-edit",
+      "changelog": "every CHANGELOG.md is written by release-please from conventional commit titles; do not hand-edit",
       "sources": [
         "CONTRIBUTING.md",
         "CLAUDE.md",
