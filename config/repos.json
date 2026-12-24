@@ -1247,10 +1247,10 @@
       "default_branch": "main",
       "budget": 2,
       "process": {
-        "issue_first": false,
+        "issue_first": true,
         "draft_first": false,
         "cla": false,
-        "signed_commits": false
+        "signed_commits": true
       },
       "title": {
         "regex": "^(feat|fix|docs|doc|chore|test|refactor|perf|ci|build|style|revert)(\\([a-z0-9][a-z0-9/_.-]*\\))?!?: \\S.*$",
@@ -1259,10 +1259,12 @@
       },
       "commit_subject_enforcement": "warn",
       "ai_disclosure": "none",
-      "pr_body": "prose",
+      "pr_body": "template",
       "changelog": "CHANGELOG.md is written by release-please from conventional PR titles; do not hand-edit",
       "sources": [
         "README.md",
+        "CONTRIBUTING.md",
+        ".github/PULL_REQUEST_TEMPLATE.md",
         "CHANGELOG.md",
         ".github/workflows/rust.yml",
         ".github/workflows/pr_title.yml"
@@ -1278,7 +1280,11 @@
           "fix: Serve TPU QUIC."
         ]
       },
-      "body_sections": [],
+      "body_sections": [
+        "Linked issue",
+        "What and why",
+        "Testing"
+      ],
       "oss_dir": "surfpool"
     },
     "solana-sdk": {
