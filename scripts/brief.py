@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
-"""Assemble the full prompt for one Haiku agent.
+from __future__ import annotations
+
+import argparse
+import re
+import sys
+from pathlib import Path
+
+CLI_DESCRIPTION = """Assemble the full prompt for one Haiku agent.
 
     python scripts/brief.py --repo mpc --task-file task.txt > prompt.txt
     python scripts/brief.py --repo docs --discover --task "Surface: snippets in tools/"
@@ -11,13 +18,6 @@ verbatim from repos/<key>.md, the discovery playbook with --discover, then the
 task. Fails loudly if any placeholder stays unfilled.
 """
 
-from __future__ import annotations
-
-import argparse
-import re
-import sys
-from pathlib import Path
-
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _common import SKILL_ROOT, die, load_config, require  # noqa: E402
 
@@ -26,7 +26,6 @@ PLACEHOLDER = re.compile(r"<[A-Z][A-Z_]+>")
 
 
 def section(markdown: str, heading: str) -> str:
-    """Return the text under `## heading` up to the next `## ` heading."""
     m = re.search(rf"^## {re.escape(heading)}\s*$(.*?)(?=^## |\Z)", markdown, re.MULTILINE | re.DOTALL)
     if not m:
         raise ValueError(f"section '## {heading}' not found")
@@ -123,7 +122,7 @@ def build(repo_key: str, task: str, config: dict, discover: bool = False) -> str
 
 def main(argv: list[str] | None = None) -> int:
     config = load_config()
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(description=CLI_DESCRIPTION, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--repo", required=True, choices=sorted(config["repos"]))
     ap.add_argument("--discover", action="store_true", help="append the discovery playbook (find new problems)")
     group = ap.add_mutually_exclusive_group(required=True)

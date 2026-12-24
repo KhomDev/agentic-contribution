@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
-"""The structured state ledger: every open item, what happens next, and when.
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import sys
+import tempfile
+from datetime import date, datetime, timezone
+from pathlib import Path
+
+CLI_DESCRIPTION = """The structured state ledger: every open item, what happens next, and when.
 
 The WORKBOARD stays the dated log. This ledger is the actionable list, so a
 promised follow-up ("ping on 23 Nov", "re-check after the deploy") cannot get
@@ -17,17 +28,6 @@ lost in prose. It lives at `ledger_file` from the overlay, else
 Statuses: `open` (we act next), `waiting` (on a maintainer), `held` (parked on
 purpose), `done`.
 """
-
-from __future__ import annotations
-
-import argparse
-import json
-import os
-import re
-import sys
-import tempfile
-from datetime import date, datetime, timezone
-from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _common import die, ledger_path, load_config  # noqa: E402
@@ -56,7 +56,6 @@ def load(path: Path) -> dict:
 
 
 def save(path: Path, data: dict) -> None:
-    """Write atomically: a crash mid-write must never leave a truncated ledger."""
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=".state-", suffix=".json")
     try:
@@ -128,7 +127,6 @@ def update(data: dict, item_id: str, status: str | None = None, next_action: str
 
 
 def due_items(data: dict, today: date) -> tuple[list[dict], list[dict]]:
-    """(overdue, due today) among items that are not done."""
     overdue, today_items = [], []
     for item in data["items"]:
         if item["status"] == "done" or not item.get("due"):
@@ -169,7 +167,6 @@ def render(data: dict, today: date, include_done: bool = False) -> str:
 
 
 def splice(document: str, table: str) -> str:
-    """Put `table` between the ledger markers, or insert a marked section after the first heading."""
     block = f"{START}\n{table}\n{END}"
     pattern = re.compile(re.escape(START) + r".*?" + re.escape(END), re.DOTALL)
     if pattern.search(document):
@@ -181,7 +178,7 @@ def splice(document: str, table: str) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(description=CLI_DESCRIPTION, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--ledger", type=Path, help="override the ledger path (tests)")
     ap.add_argument("--today", help="YYYY-MM-DD; defaults to today in UTC")
     sub = ap.add_subparsers(dest="cmd", required=True)

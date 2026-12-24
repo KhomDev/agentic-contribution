@@ -1,5 +1,13 @@
 #!/usr/bin/env python3
-"""Check every `path:line` reference in public text against the upstream source.
+from __future__ import annotations
+
+import argparse
+import re
+import sys
+from dataclasses import dataclass, field
+from pathlib import Path
+
+CLI_DESCRIPTION = """Check every `path:line` reference in public text against the upstream source.
 
 Line numbers drift: in two days one issue body's refs moved from 66-72 to
 66-73, 511 to 512 and 341 to 381. This script resolves each reference on the
@@ -13,14 +21,6 @@ is out of range, or (when the expected text is known) the text has moved.
 A bare file name (`VAULTS.md:341`) resolves when exactly one file in the tree
 has that name or path suffix. Exit 1 on any problem.
 """
-
-from __future__ import annotations
-
-import argparse
-import re
-import sys
-from dataclasses import dataclass, field
-from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _common import Gh, GhError, die, load_config  # noqa: E402
@@ -63,8 +63,6 @@ def find_refs(text: str) -> list[Ref]:
 
 
 class Source:
-    """Reads files of one upstream at one ref, with one tree call and a file cache."""
-
     def __init__(self, gh: Gh, upstream: str, ref: str):
         self.gh, self.upstream, self.ref = gh, upstream, ref
         self._tree: list[str] | None = None
@@ -133,7 +131,7 @@ def render(refs: list[Ref], upstream: str, ref_name: str) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     config = load_config()
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(description=CLI_DESCRIPTION, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--repo", required=True, choices=sorted(config["repos"]))
     ap.add_argument("--ref", help="branch, tag or sha (default: the repo's default branch)")
     src = ap.add_mutually_exclusive_group(required=True)

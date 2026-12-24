@@ -1,5 +1,14 @@
 #!/usr/bin/env python3
-"""Run builds and tests on the public CI repo (KhomDev/oss-ci), quota-safely.
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import re
+import sys
+import time
+from pathlib import Path
+
+CLI_DESCRIPTION = """Run builds and tests on the public CI repo (KhomDev/oss-ci), quota-safely.
 
     python scripts/ci.py dispatch --target KhomDev/x402 --ref verify/4326-expiry \
         --toolchain node --label red-baseline --command 'cd typescript && pnpm test'
@@ -11,15 +20,6 @@ There is deliberately no `watch`: `gh run watch` polls every few seconds and
 several of them in parallel drained the shared 5000/hour REST quota on
 19 Nov 2026. Check `status` at most once every 5 minutes.
 """
-
-from __future__ import annotations
-
-import argparse
-import datetime as dt
-import re
-import sys
-import time
-from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _common import Gh, GhError, load_config  # noqa: E402
@@ -53,18 +53,11 @@ CLOCK_SKEW = dt.timedelta(seconds=15)
 
 
 def utc_now() -> str:
-    """UTC timestamp (minus a small clock-skew margin) in GitHub's `createdAt` format."""
     return (dt.datetime.now(dt.timezone.utc) - CLOCK_SKEW).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def find_run(gh: Gh, ci_repo: str, workflow: str, title: str | None, since: str,
              tries: int = 5, delay: float = 4.0) -> dict | None:
-    """Find the run of `workflow` created at or after `since` (a UTC ISO timestamp).
-
-    `since` matters: labels are reused (e.g. "ws-red"), so matching on the title
-    alone can return the previous run with the same title before the new one is
-    listed. `title` narrows further when the workflow sets run-name.
-    """
     for attempt in range(tries):
         runs = gh.json("run", "list", "-R", ci_repo, "--workflow", workflow, "--limit", "10",
                        "--json", "databaseId,displayTitle,createdAt,status,url") or []
@@ -117,7 +110,7 @@ def cmd_grep(gh: Gh, ci_repo: str, a: argparse.Namespace) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(description=CLI_DESCRIPTION, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     d = sub.add_parser("dispatch", help="run a command on any public repo/ref")

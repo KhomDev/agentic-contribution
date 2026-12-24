@@ -1,5 +1,3 @@
-"""census, signed_check, ci and rules_drift, driven through a fake `gh`."""
-
 import argparse
 import io
 import json

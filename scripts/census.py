@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
-"""Count KhomDev's open PRs per repo against each repo's budget.
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+CLI_DESCRIPTION = """Count KhomDev's open PRs per repo against each repo's budget.
 
 One `gh search prs` call covers every repo, so a census costs one search
 request, not thirteen.
@@ -10,13 +17,6 @@ request, not thirteen.
 
 A repo with free slots is a candidate for a new agent round. Exit code is 0.
 """
-
-from __future__ import annotations
-
-import argparse
-import json
-import sys
-from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _common import Gh, load_config  # noqa: E402
@@ -68,7 +68,7 @@ def render(result: dict) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(description=CLI_DESCRIPTION, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--from-file", type=Path, help="read `gh search prs --json` output from a file")
     args = ap.parse_args(argv)

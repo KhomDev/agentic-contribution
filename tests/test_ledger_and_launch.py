@@ -1,5 +1,3 @@
-"""ledger.py (the actionable state) and launch.py (launch discipline), fully offline."""
-
 import io
 import json
 import tempfile

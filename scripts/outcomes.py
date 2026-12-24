@@ -1,5 +1,14 @@
 #!/usr/bin/env python3
-"""What happened to everything we filed: per repo, how often it lands, and how fast.
+from __future__ import annotations
+
+import argparse
+import json
+import statistics
+import sys
+from datetime import datetime
+from pathlib import Path
+
+CLI_DESCRIPTION = """What happened to everything we filed: per repo, how often it lands, and how fast.
 
 Use it to choose where the next agent round goes. A repo that fixes our issues
 in a day (foundry #18664) earns another round; one that closes them
@@ -12,15 +21,6 @@ Outcomes: PR merged / closed / open; issue fixed (closed as completed) /
 not_planned / duplicate / open. Acceptance = (merged + fixed) / decided items.
 One GraphQL search per 50 items (small pages: large ones return HTTP 502).
 """
-
-from __future__ import annotations
-
-import argparse
-import json
-import statistics
-import sys
-from datetime import datetime
-from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _common import Gh, load_config, repo_by_upstream  # noqa: E402
@@ -111,7 +111,7 @@ def render(rows: list[dict], since: str) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(description=CLI_DESCRIPTION, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--since", default="2026-01-01", help="YYYY-MM-DD, by creation date")
     ap.add_argument("--all", action="store_true", help="include repos outside the program")
     ap.add_argument("--json", action="store_true")

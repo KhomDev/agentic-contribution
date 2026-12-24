@@ -1,5 +1,14 @@
 #!/usr/bin/env python3
-"""The review sweep in one command: what moved, and whether a reply is owed.
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+CLI_DESCRIPTION = """The review sweep in one command: what moved, and whether a reply is owed.
 
 Covers every open PR by the author, plus every issue or PR the author opened
 or commented on that was updated since the last sweep. For each item updated
@@ -27,15 +36,6 @@ fails again the sweep stops with that error and `--mark` records nothing, so a
 partial sweep never moves the window forward.
 """
 
-from __future__ import annotations
-
-import argparse
-import json
-import sys
-from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import ledger  # noqa: E402
 from _common import Gh, GhError, is_bot, ledger_path, load_config, repo_by_upstream  # noqa: E402
@@ -59,7 +59,6 @@ def iso(dt: datetime) -> str:
 
 
 def candidates(gh: Gh, author: str, since: str) -> list[dict]:
-    """Open PRs (always) plus anything authored or commented on since `since`, deduplicated."""
     day = since[:10]
     found: dict[tuple[str, int], dict] = {}
 
@@ -86,11 +85,6 @@ def candidates(gh: Gh, author: str, since: str) -> list[dict]:
 
 
 def search(gh: Gh, rest_args: list[str], query: str) -> list[dict]:
-    """`gh search <rest_args>`, or the same query through GraphQL when REST search is rate limited.
-
-    REST search has its own secondary rate limit, which can refuse one account's
-    searches for a long time while GraphQL search still answers.
-    """
     try:
         return gh.json("search", *rest_args) or []
     except GhError as err:
@@ -101,7 +95,6 @@ def search(gh: Gh, rest_args: list[str], query: str) -> list[dict]:
 
 
 def graphql_search(gh: Gh, query: str, limit: int = SEARCH_LIMIT) -> list[dict]:
-    """Issues and PRs matching `query`, in the row shape `gh search --json` returns."""
     rows: list[dict] = []
     after = None
     while len(rows) < limit:
@@ -122,7 +115,6 @@ def graphql_search(gh: Gh, query: str, limit: int = SEARCH_LIMIT) -> list[dict]:
 
 
 def events(gh: Gh, item: dict, since: str) -> list[dict]:
-    """Comments, reviews and review comments on `item` since `since`, oldest first."""
     base = f"repos/{item['repo']}"
     out = []
     for c in gh.json("api", f"{base}/issues/{item['number']}/comments?since={since}&per_page=100") or []:
@@ -171,7 +163,6 @@ def failing_checks(gh: Gh, item: dict) -> dict:
 
 
 def retry_once(read, *args):
-    """`read(*args)`, tried again after a failure unless GitHub is rate limiting us."""
     try:
         return read(*args)
     except GhError as err:
@@ -227,7 +218,7 @@ def render(results: list[dict], since: str) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(description=CLI_DESCRIPTION, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--since", help="ISO time; default: the ledger's last_sweep, else 72 hours ago")
     ap.add_argument("--mark", action="store_true", help="record this sweep's start time in the ledger")
     ap.add_argument("--no-ci", action="store_true", help="skip the per-PR check lookup")

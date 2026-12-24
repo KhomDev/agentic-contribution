@@ -105,8 +105,6 @@ class ConfigShape(unittest.TestCase):
 
 
 class TitleExamples(unittest.TestCase):
-    """Each repo's title regex accepts its real merged titles and rejects the bad ones."""
-
     def test_examples(self):
         config = load_config(local=EXAMPLE_LOCAL_PATH)
         for key, repo in config["repos"].items():

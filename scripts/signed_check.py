@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
-"""Check that commits are signed, verified by GitHub, and authored as KhomDev.
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+CLI_DESCRIPTION = """Check that commits are signed, verified by GitHub, and authored as KhomDev.
 
 Local `git log --format=%G?` shows `N` on this host only because no
 allowedSignersFile is configured, so GitHub's verdict is the one that counts.
@@ -10,12 +16,6 @@ allowedSignersFile is configured, so GitHub's verdict is the one that counts.
 With --sha, the commit is looked up in the fork first, then upstream.
 Exit code: 0 all verified, 1 any problem.
 """
-
-from __future__ import annotations
-
-import argparse
-import sys
-from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _common import Gh, GhError, load_config  # noqa: E402
@@ -59,7 +59,7 @@ def problems(info: dict) -> list[str]:
 
 def main(argv: list[str] | None = None, gh: Gh | None = None) -> int:
     config = load_config()
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(description=CLI_DESCRIPTION, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--repo", required=True, choices=sorted(config["repos"]))
     group = ap.add_mutually_exclusive_group(required=True)
     group.add_argument("--pr", type=int)
