@@ -1,5 +1,3 @@
-"""The documentation is part of the product: check its shape, links and the prompt builder."""
-
 import copy
 import re
 import unittest

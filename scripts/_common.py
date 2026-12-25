@@ -1,9 +1,3 @@
-"""Shared helpers for the oss-contrib scripts.
-
-Everything that talks to GitHub goes through `Gh`, so tests can swap in a fake
-runner and no test ever touches the network.
-"""
-
 from __future__ import annotations
 
 import json
@@ -28,7 +22,6 @@ EXAMPLE_LOCAL_PATH = SKILL_ROOT / "config" / "local.example.json"
 
 
 def merge(base, overlay):
-    """Deep-merge `overlay` into `base`: objects merge, lists append, scalars replace."""
     if isinstance(base, dict) and isinstance(overlay, dict):
         out = dict(base)
         for key, value in overlay.items():
@@ -40,11 +33,6 @@ def merge(base, overlay):
 
 
 def load_config(path: Path | None = None, local: Path | None = None) -> dict:
-    """Public config (config/repos.json) merged with the private overlay.
-
-    The overlay defaults to local/config.json (gitignored) when it exists.
-    Tests pass `local=EXAMPLE_LOCAL_PATH` so they never depend on private data.
-    """
     with open(path or CONFIG_PATH, encoding="utf-8") as fh:
         config = json.load(fh)
     overlay_path = local if local is not None else (LOCAL_PATH if LOCAL_PATH.exists() else None)
@@ -67,7 +55,6 @@ def require(config: dict, *keys: str) -> None:
 
 
 def repo_by_upstream(config: dict, name_with_owner: str) -> str | None:
-    """Return the config key for an upstream `owner/name`, case-insensitively."""
     wanted = name_with_owner.lower()
     for key, repo in config["repos"].items():
         if repo["upstream"].lower() == wanted:
@@ -90,14 +77,6 @@ class QuotaTooLow(RuntimeError):
 
 
 class Gh:
-    """Thin wrapper over the `gh` CLI.
-
-    Call `guard()` before a batch of REST calls: it refuses to proceed when the
-    remaining quota is below `min_quota`. The quota is shared by every session
-    and agent on this account, and an exhausted quota blocks all review work for
-    up to an hour.
-    """
-
     def __init__(self, runner: Runner | None = None, min_quota: int = 300):
         self.runner = runner or _default_runner
         self.min_quota = min_quota
@@ -132,7 +111,6 @@ def die(msg: str, code: int = 2) -> None:
 
 
 def is_bot(login: str | None, config: dict, user_type: str | None = None) -> bool:
-    """True for GitHub Apps, `[bot]` accounts and the review bots listed in `bot_logins`."""
     if not login:
         return True  # a deleted ("ghost") account cannot be owed a reply
     if user_type == "Bot" or login.endswith("[bot]"):
@@ -141,7 +119,6 @@ def is_bot(login: str | None, config: dict, user_type: str | None = None) -> boo
 
 
 def ledger_path(config: dict) -> Path:
-    """The structured state ledger: `ledger_file` in the overlay, else `<oss_root>/state.json`."""
     if config.get("ledger_file"):
         return Path(config["ledger_file"])
     require(config, "oss_root")

@@ -1,5 +1,14 @@
 #!/usr/bin/env python3
-"""Detect changes to each repo's own contributor and agent rules.
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+CLI_DESCRIPTION = """Detect changes to each repo's own contributor and agent rules.
 
 Every repo card in repos/ was written from the upstream files listed under
 `sources` in config/repos.json. This script re-fetches them from the default
@@ -12,15 +21,6 @@ branch and compares their SHA-256 with config/rules-snapshot.json.
 A changed hash means: re-read that file, update repos/<card>.md and
 config/repos.json if a rule moved, then run with --update.
 """
-
-from __future__ import annotations
-
-import argparse
-import datetime as dt
-import hashlib
-import json
-import sys
-from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _common import SKILL_ROOT, Gh, GhError, load_config  # noqa: E402
@@ -62,7 +62,7 @@ def compare(current: dict, snapshot: dict) -> list[str]:
 
 def main(argv: list[str] | None = None, gh: Gh | None = None) -> int:
     config = load_config()
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(description=CLI_DESCRIPTION, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--update", action="store_true")
     ap.add_argument("--repo", choices=sorted(config["repos"]))
     args = ap.parse_args(argv)

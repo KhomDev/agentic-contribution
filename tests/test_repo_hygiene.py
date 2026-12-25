@@ -1,5 +1,3 @@
-"""Repository hygiene: every publishable text file uses LF line endings."""
-
 import subprocess
 import unittest
 

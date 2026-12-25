@@ -1,5 +1,14 @@
 #!/usr/bin/env python3
-"""Lint a PR title, PR body and commit messages against one repo's rules.
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from dataclasses import asdict, dataclass
+from pathlib import Path
+
+CLI_DESCRIPTION = """Lint a PR title, PR body and commit messages against one repo's rules.
 
 The rules come from config/repos.json, so a repo's conventions live in one place.
 The orchestrator runs this on every gate packet before the operator sees it.
@@ -9,15 +18,6 @@ The orchestrator runs this on every gate packet before the operator sees it.
 
 Exit code: 0 clean or warnings only, 1 any error, 2 bad usage.
 """
-
-from __future__ import annotations
-
-import argparse
-import json
-import re
-import sys
-from dataclasses import asdict, dataclass
-from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _common import load_config  # noqa: E402
@@ -64,12 +64,6 @@ def lint_title(title: str, repo: dict) -> list[Finding]:
 
 
 def lint_body(body: str, repo: dict, config: dict, comment: bool = False) -> list[Finding]:
-    """Lint a PR body, or with `comment=True` a PR/issue comment or review reply.
-
-    Comments skip the PR template sections, the prose check and the issue link,
-    and need an AI disclosure only where the repo's policy covers comments
-    (`comment_disclosure`, e.g. the MCP org's AI_POLICY.md).
-    """
     out: list[Finding] = []
     footer = config["footer"]
     if not body.strip():
@@ -171,7 +165,7 @@ def lint(repo_key: str, title: str | None, body: str | None, commits: list[str],
 
 def main(argv: list[str] | None = None) -> int:
     config = load_config()
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(description=CLI_DESCRIPTION, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--repo", required=True, choices=sorted(config["repos"]))
     ap.add_argument("--title")
     ap.add_argument("--body-file", type=Path)

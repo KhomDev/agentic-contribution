@@ -228,8 +228,6 @@ class Cli(unittest.TestCase):
 
 
 class ForbiddenFooter(unittest.TestCase):
-    """kora and program-examples forbid the usual attribution footer."""
-
     def test_footer_is_an_error(self):
         from pr_lint import lint
         body_text = (

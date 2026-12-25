@@ -1,5 +1,18 @@
 #!/usr/bin/env python3
-"""Launch discipline for agent rounds: memory, spacing, concurrency, and a real route check.
+from __future__ import annotations
+
+import argparse
+import json
+import platform
+import secrets
+import subprocess
+import sys
+import tempfile
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Callable
+
+CLI_DESCRIPTION = """Launch discipline for agent rounds: memory, spacing, concurrency, and a real route check.
 
     python scripts/launch.py check                 # exit 0 = launch now, 3 = wait (says why)
     python scripts/launch.py record --repo foundry --desc "discovery r2" --prompt PATH
@@ -18,19 +31,6 @@ an empty report. The smoke agent must write a random token to a file; only the
 file proves the route works.
 """
 
-from __future__ import annotations
-
-import argparse
-import json
-import platform
-import secrets
-import subprocess
-import sys
-import tempfile
-from datetime import datetime, timezone
-from pathlib import Path
-from typing import Callable
-
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import ledger  # noqa: E402
 from _common import die, ledger_path, load_config  # noqa: E402
@@ -39,7 +39,6 @@ WAIT = 3
 
 
 def free_mb() -> int | None:
-    """Free physical memory in MB, or None when this OS is not supported."""
     system = platform.system()
     try:
         if system == "Windows":
@@ -66,7 +65,6 @@ def running(data: dict) -> list[dict]:
 
 
 def decide(data: dict, limits: dict, now: datetime, mem: int | None) -> tuple[bool, list[str]]:
-    """(launch now?, reasons). Unknown memory is a reason to wait, not to guess."""
     reasons = []
     if mem is None:
         reasons.append("free memory unknown on this OS: check it by hand")
@@ -120,7 +118,7 @@ def smoke_check(file: Path, token: str) -> tuple[bool, str]:
 
 def main(argv: list[str] | None = None, mem_reader: Callable[[], int | None] = free_mb,
          clock: Callable[[], datetime] = lambda: datetime.now(timezone.utc)) -> int:
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(description=CLI_DESCRIPTION, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--ledger", type=Path, help="override the ledger path (tests)")
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("check")

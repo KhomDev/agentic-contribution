@@ -1,5 +1,3 @@
-"""sweep, refcheck, verify_draft, outcomes and the brief's placeholder guard, through a fake `gh`."""
-
 import contextlib
 import io
 import json
@@ -118,15 +116,12 @@ class Sweep(unittest.TestCase):
 
 
 def node(r, typename="Issue", state=None):
-    """A GraphQL search node for the REST row `r`."""
     return {"__typename": typename, "number": r["number"], "url": r["url"], "title": r["title"],
             "state": state or r["state"].upper(), "updatedAt": r["updatedAt"], "closedAt": r["closedAt"],
             "repository": r["repository"]}
 
 
 class RateLimitedSearch:
-    """Wraps a FakeGh: REST search fails with `stderr`, GraphQL search answers from `pages`."""
-
     def __init__(self, inner, pages, stderr="HTTP 403: You have exceeded a secondary rate limit."):
         self.inner, self.pages, self.stderr, self.queries = inner, pages, stderr, []
 
@@ -190,8 +185,6 @@ class SweepFallback(unittest.TestCase):
 
 
 class FailingRead:
-    """Wraps a FakeGh: the first `times` calls whose arguments contain `match` fail with `stderr`."""
-
     def __init__(self, inner, match, times, stderr="connection reset"):
         self.inner, self.match, self.times, self.stderr = inner, match, times, stderr
         self.hits, self.lock = 0, threading.Lock()

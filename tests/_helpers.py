@@ -1,5 +1,3 @@
-"""Test helpers: import path setup and a fake `gh` runner."""
-
 from __future__ import annotations
 
 import json
@@ -12,12 +10,6 @@ sys.path.insert(0, str(SKILL_ROOT / "scripts"))
 
 
 class FakeGh:
-    """Answers `gh` invocations from a list of (argument-prefix, stdout, returncode) rules.
-
-    The first rule whose prefix matches the start of the argument list wins.
-    Every call is recorded in `calls` so tests can assert what was (not) run.
-    """
-
     def __init__(self, rules: list[tuple[tuple[str, ...], object, int]] | None = None):
         self.rules = rules or []
         self.calls: list[list[str]] = []

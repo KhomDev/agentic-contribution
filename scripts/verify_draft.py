@@ -1,5 +1,13 @@
 #!/usr/bin/env python3
-"""Check an agent's draft against its own evidence before the orchestrator reads it.
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+
+CLI_DESCRIPTION = """Check an agent's draft against its own evidence before the orchestrator reads it.
 
 Every draft starts with a machine-readable header in an HTML comment:
 
@@ -28,14 +36,6 @@ What it checks (errors fail, warnings are for the gate packet):
 
     python scripts/verify_draft.py <draft.md> [--offline] [--json]
 """
-
-from __future__ import annotations
-
-import argparse
-import json
-import re
-import sys
-from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import refcheck  # noqa: E402
@@ -175,7 +175,7 @@ def verify(text: str, config: dict, gh: Gh | None) -> dict:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(description=CLI_DESCRIPTION, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("draft", type=Path)
     ap.add_argument("--offline", action="store_true", help="skip CI and line checks")
     ap.add_argument("--json", action="store_true")

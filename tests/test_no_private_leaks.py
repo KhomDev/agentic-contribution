@@ -1,10 +1,3 @@
-"""This repository is public: no private term, user home path or email may be committed.
-
-The private terms come from the gitignored overlay local/config.json (`private_terms`),
-so this test is strongest on the operator's machine. On a fresh clone it still checks the
-generic patterns. Run it before every push.
-"""
-
 import json
 import re
 import subprocess
@@ -25,7 +18,6 @@ PATTERN_DATA = {"config/repos.json", "tests/test_pr_lint.py", "tests/test_no_pri
 
 
 def tracked_files() -> list[str]:
-    """Files git would publish: tracked plus untracked-but-not-ignored."""
     out = subprocess.run(
         ["git", "ls-files", "--cached", "--others", "--exclude-standard"],
         cwd=SKILL_ROOT, capture_output=True, text=True, encoding="utf-8",
