@@ -58,9 +58,10 @@ authenticated `gh`.
      surface looks under-tested. Agents use the playbook in
      [references/discovery.md](references/discovery.md): docs vs. API, edge inputs, test health,
      sibling bugs, spec conformance, error paths.
-   - Issue-first repos (mpc, near-api-js, OpenZeppelin, rust-sdk) get an issue draft first; the PR
-     waits for a maintainer's reply. Discovery findings in any repo usually start as an issue with a
-     minimal repro.
+   - Issue-first repos (`issue_first` in `config/repos.json`: mpc, near-api-js, OpenZeppelin,
+     cairo-contracts, rust-sdk, surfpool, program-examples, kora) get an issue draft first; the PR
+     waits for a maintainer's reply, or for the `accepted` label in the last three. Discovery
+     findings in any repo usually start as an issue with a minimal repro.
    - `outcomes.py` shows, per repo, how much of what we filed landed and how fast. Prefer repos that
      land our work; treat a `not_planned` streak as a signal to raise the bar there.
 3. **Launch agents.** Build each prompt with
